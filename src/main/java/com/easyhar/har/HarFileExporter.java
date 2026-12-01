@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 public final class HarFileExporter {
 
     public static final String CREATOR_NAME = "EasyHar";
-    public static final String CREATOR_VERSION = "1.0.0";
+    public static final String CREATOR_VERSION = "1.1.0";
 
     /** Outcome of an export run. */
     public record Result(int written, int failed, boolean cancelled) {
