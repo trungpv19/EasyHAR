@@ -65,8 +65,10 @@ public final class EasyHarTab extends JPanel {
         content.add(section("Content", requestBodies, responseBodies, decodeBodies,
                 row(new JLabel("Max body size (MB, 0 = unlimited):"), maxBodyMb), prettyPrint, resolveIp));
         content.add(section("Export", row(exportButton, cancelButton, progress), row(status)));
-        content.add(section("Tip", new JLabel("<html>Repeater, Logger, Intruder, Scanner... cannot be enumerated by the API: "
-                + "select items there, right-click &rarr; <b>Extensions &rarr; EasyHar &rarr; Export to HAR</b>.</html>")));
+        // Plain text only: Burp disables HTML rendering in extension labels.
+        content.add(section("Tip",
+                new JLabel("Repeater, Logger, Intruder and Scanner items cannot be listed through the Burp API."),
+                new JLabel("To export them: select the items, then right-click \u2192 Extensions \u2192 EasyHar \u2192 Export to HAR.")));
         content.add(Box.createVerticalGlue());
         add(content, BorderLayout.NORTH);
 
