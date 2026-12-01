@@ -41,6 +41,7 @@ public final class EasyHarTab extends JPanel {
     private final JCheckBox decodeBodies = new JCheckBox("Decode chunked / gzip / deflate / br bodies", true);
     private final JSpinner maxBodyMb = new JSpinner(new SpinnerNumberModel(10, 0, 1024, 1));
     private final JCheckBox prettyPrint = new JCheckBox("Pretty-print JSON");
+    private final JCheckBox resolveIp = new JCheckBox("Resolve server IP address (DNS lookup per host)");
 
     private final JButton exportButton = new JButton("Export HAR...");
     private final JButton cancelButton = new JButton("Cancel");
@@ -62,7 +63,7 @@ public final class EasyHarTab extends JPanel {
         content.add(section("Sources", proxySource, siteMapSource, organizerSource));
         content.add(section("Filters", inScopeOnly, withResponseOnly, row(new JLabel("URL regex:"), urlRegex)));
         content.add(section("Content", requestBodies, responseBodies, decodeBodies,
-                row(new JLabel("Max body size (MB, 0 = unlimited):"), maxBodyMb), prettyPrint));
+                row(new JLabel("Max body size (MB, 0 = unlimited):"), maxBodyMb), prettyPrint, resolveIp));
         content.add(section("Export", row(exportButton, cancelButton, progress), row(status)));
         content.add(section("Tip", new JLabel("<html>Repeater, Logger, Intruder, Scanner... cannot be enumerated by the API: "
                 + "select items there, right-click &rarr; <b>Extensions &rarr; EasyHar &rarr; Export to HAR</b>.</html>")));
@@ -85,7 +86,7 @@ public final class EasyHarTab extends JPanel {
     public HarExportOptions currentOptions() {
         long maxBytes = ((Number) maxBodyMb.getValue()).longValue() * 1024 * 1024;
         return new HarExportOptions(responseBodies.isSelected(), requestBodies.isSelected(),
-                decodeBodies.isSelected(), maxBytes, prettyPrint.isSelected());
+                decodeBodies.isSelected(), maxBytes, prettyPrint.isSelected(), resolveIp.isSelected());
     }
 
     private void startExport() {
@@ -111,7 +112,8 @@ public final class EasyHarTab extends JPanel {
         String baseName = sources.size() == 1 ? "burp-" + sources.iterator().next().name().toLowerCase(Locale.ROOT).replace('_', '-')
                 : "burp-traffic";
 
-        worker = runner.run(this, baseName, () -> collector.collect(sources, filter), currentOptions(),
+        HarExportOptions options = currentOptions();
+        worker = runner.run(this, baseName, () -> collector.collect(sources, filter, options.resolveServerIp()), options,
                 new HarExportRunner.Listener() {
                     @Override
                     public void onProgress(int done, int total) {

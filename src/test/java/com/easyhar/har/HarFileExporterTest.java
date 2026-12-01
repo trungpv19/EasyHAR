@@ -79,7 +79,7 @@ class HarFileExporterTest {
 
     @Test
     void truncatesAndOmitsBodiesPerOptions(@TempDir Path dir) throws Exception {
-        HarExportOptions opts = new HarExportOptions(true, false, true, 4, false);
+        HarExportOptions opts = new HarExportOptions(true, false, true, 4, false, false);
         Path target = dir.resolve("t.har");
         new HarFileExporter(new HarEntryWriter(new HarBodyCodec(null), opts), false)
                 .export(target, List.of(HarFileExporterTest::sampleEntry), i -> { }, () -> false);

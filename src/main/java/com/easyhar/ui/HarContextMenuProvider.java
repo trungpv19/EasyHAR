@@ -6,6 +6,7 @@ import burp.api.montoya.ui.contextmenu.ContextMenuEvent;
 import burp.api.montoya.ui.contextmenu.ContextMenuItemsProvider;
 import burp.api.montoya.ui.contextmenu.MessageEditorHttpRequestResponse;
 import com.easyhar.burp.TrafficCollector;
+import com.easyhar.har.HarExportOptions;
 
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
@@ -54,7 +55,8 @@ public final class HarContextMenuProvider implements ContextMenuItemsProvider {
     private void export(List<HttpRequestResponse> items, String tool) {
         Component parent = api.userInterface().swingUtils().suiteFrame();
         String baseName = "burp-" + tool.toLowerCase(Locale.ROOT).replace(' ', '-');
-        runner.run(parent, baseName, () -> collector.fromSelection(items, tool), tab.currentOptions(),
+        HarExportOptions options = tab.currentOptions();
+        runner.run(parent, baseName, () -> collector.fromSelection(items, tool, options.resolveServerIp()), options,
                 new HarExportRunner.Listener() {
                     @Override
                     public void onProgress(int done, int total) {

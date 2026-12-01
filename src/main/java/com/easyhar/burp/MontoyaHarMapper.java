@@ -26,21 +26,23 @@ public final class MontoyaHarMapper {
     private MontoyaHarMapper() {
     }
 
-    public static HarModel.Entry fromProxy(ProxyHttpRequestResponse item) {
+    public static HarModel.Entry fromProxy(ProxyHttpRequestResponse item, boolean resolveIp) {
         TimingData timing = safeTiming(item);
         ZonedDateTime started = timing != null && timing.timeRequestSent() != null
                 ? timing.timeRequestSent() : item.time();
         return build(item.request(), item.hasResponse() ? item.response() : null,
-                item.httpService(), item.annotations(), timing, started, "Proxy", item.id());
+                resolveIp ? item.httpService() : null, item.annotations(), timing, started, "Proxy", item.id());
     }
 
-    public static HarModel.Entry fromRequestResponse(HttpRequestResponse item, String source, int burpId) {
+    public static HarModel.Entry fromRequestResponse(HttpRequestResponse item, String source, int burpId,
+                                                     boolean resolveIp) {
         TimingData timing = item.timingData().orElse(null);
         ZonedDateTime started = timing != null ? timing.timeRequestSent() : null;
         return build(item.request(), item.hasResponse() ? item.response() : null,
-                item.httpService(), item.annotations(), timing, started, source, burpId);
+                resolveIp ? item.httpService() : null, item.annotations(), timing, started, source, burpId);
     }
 
+    /** @param service null skips the IP lookup (serverIPAddress is then omitted) */
     private static HarModel.Entry build(HttpRequest req, HttpResponse resp, HttpService service,
                                         Annotations annotations, TimingData timing, ZonedDateTime started,
                                         String source, int burpId) {
