@@ -1,10 +1,11 @@
-# EasyHar
+# EasyHar: HAR Exporter for Burp Suite
 
 [![Release](https://img.shields.io/github/v/release/trungpv19/EasyHAR)](https://github.com/trungpv19/EasyHAR/releases/latest)
 ![Burp Suite](https://img.shields.io/badge/Burp%20Suite-Montoya%20API-orange)
 ![Java](https://img.shields.io/badge/Java-17%2B-blue)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-EasyHar is a Burp Suite extension that exports the HTTP traffic Burp has captured to **HAR 1.2** (HTTP Archive) files. You can then open that traffic in Chrome DevTools, Firefox, Charles, Fiddler, Google HAR Analyzer, k6, Postman, or any other tool that reads HAR.
+EasyHar is a **HAR Exporter** for Burp Suite: an extension that exports the HTTP traffic Burp has captured to **HAR 1.2** (HTTP Archive) files. You can then open that traffic in Chrome DevTools, Firefox, Charles, Fiddler, Google HAR Analyzer, k6, Postman, or any other tool that reads HAR.
 
 It can export everything Burp stores (Proxy history, Target site map, Organizer). It can also export just the items you select in any Burp tool, including Repeater, Logger and Intruder.
 
@@ -20,6 +21,7 @@ It can export everything Burp stores (Proxy history, Target site map, Organizer)
 - [Limitations](#limitations)
 - [Building from source](#building-from-source)
 - [Project layout](#project-layout)
+- [License](#license)
 
 ---
 
@@ -86,6 +88,7 @@ The **Content** options set in the EasyHar tab also apply to context-menu export
 | Decode chunked / gzip / deflate / br bodies | on | Write the decoded body rather than the raw bytes on the wire |
 | Max body size (MB) | 10 | Truncate larger bodies (`0` = unlimited); `content.size` still holds the real size |
 | Pretty-print JSON | off | Indent the output (larger file, easier to diff) |
+| Resolve server IP address | off | Fill `serverIPAddress`. This can trigger a DNS lookup per host, which may be slow when offline |
 
 ## HAR output
 
@@ -145,7 +148,7 @@ The output follows [HAR 1.2](http://www.softwareishard.com/blog/har-12-spec/). A
 | `content.text` + `content.encoding: "base64"` | Binary responses, or text that cannot be decoded losslessly |
 | `postData._encoding: "base64"` | Binary request bodies. HAR 1.2 has no standard field for this, so a custom field is used |
 | `content.size` / `content.compression` | Decoded size / bytes saved by `Content-Encoding` |
-| `serverIPAddress` | Resolved IP of the target host |
+| `serverIPAddress` | Resolved IP of the target host (only with **Resolve server IP address** on) |
 | `comment` | Burp notes (Proxy history / Organizer annotations) |
 | `_highlight`, `_source`, `_burpId` | Burp highlight colour, source tool, Proxy history # / Organizer id |
 | `response.status: 0` + `_error` | Request with no recorded response |
@@ -199,3 +202,7 @@ src/main/java/com/easyhar/
     ├── HarContextMenuProvider.java
     └── HarExportRunner.java       # File chooser + background worker
 ```
+
+## License
+
+[MIT](LICENSE)
