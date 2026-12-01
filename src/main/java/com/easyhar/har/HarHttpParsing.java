@@ -123,26 +123,32 @@ public final class HarHttpParsing {
         return new Cookie(name, value, path, domain, expires, httpOnly, secure, sameSite);
     }
 
-    private static final List<DateTimeFormatter> COOKIE_DATES = List.of(
+    private static final List<DateTimeFormatter> HTTP_DATES = List.of(
             DateTimeFormatter.RFC_1123_DATE_TIME,
             DateTimeFormatter.ofPattern("EEE, dd-MMM-yyyy HH:mm:ss zzz", Locale.US),
             DateTimeFormatter.ofPattern("EEE, dd-MMM-yy HH:mm:ss zzz", Locale.US),
             DateTimeFormatter.ofPattern("EEE MMM d HH:mm:ss yyyy", Locale.US).withZone(java.time.ZoneOffset.UTC));
 
-    /**
-     * Converts a cookie Expires date (RFC 1123 or the legacy dashed form) to ISO 8601.
-     * Returns null when unparsable, because HAR requires a valid date-time.
-     */
-    static String toIsoDate(String date) {
+    /** Parses an HTTP date (RFC 1123, legacy dashed form, asctime); null when unparsable. */
+    public static ZonedDateTime parseHttpDate(String date) {
+        if (date == null) {
+            return null;
+        }
         String d = date.replace("\"", "").trim();
-        for (DateTimeFormatter f : COOKIE_DATES) {
+        for (DateTimeFormatter f : HTTP_DATES) {
             try {
-                return ZonedDateTime.parse(d, f).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+                return ZonedDateTime.parse(d, f);
             } catch (Exception ignored) {
                 // try the next format
             }
         }
         return null;
+    }
+
+    /** Cookie Expires -> ISO 8601; null when unparsable because HAR requires a valid date-time. */
+    static String toIsoDate(String date) {
+        ZonedDateTime parsed = parseHttpDate(date);
+        return parsed == null ? null : parsed.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 
     static String urlDecode(String s) {

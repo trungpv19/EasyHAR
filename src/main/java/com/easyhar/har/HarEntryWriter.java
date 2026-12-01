@@ -1,6 +1,7 @@
 package com.easyhar.har;
 
 import java.io.IOException;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -22,7 +23,7 @@ public final class HarEntryWriter {
     public void write(JsonStreamWriter w, HarModel.Entry e) throws IOException {
         long wait = Math.max(0, e.waitMs());
         long receive = Math.max(0, e.receiveMs());
-        ZonedDateTime started = e.startedAt() != null ? e.startedAt() : ZonedDateTime.now();
+        ZonedDateTime started = startedAt(e);
 
         w.beginObject();
         w.field("startedDateTime", started.format(HAR_DATE));
@@ -47,6 +48,23 @@ public final class HarEntryWriter {
             w.field("_highlight", e.highlight());
         }
         w.endObject();
+    }
+
+    /**
+     * Burp timing data when available; otherwise the response Date header (items in
+     * Organizer / site map have no timing); export time as the last resort.
+     */
+    static ZonedDateTime startedAt(HarModel.Entry e) {
+        if (e.startedAt() != null) {
+            return e.startedAt();
+        }
+        if (e.response() != null) {
+            ZonedDateTime date = HarHttpParsing.parseHttpDate(HarModel.headerValue(e.response().headers(), "Date"));
+            if (date != null) {
+                return date.withZoneSameInstant(ZoneId.systemDefault());
+            }
+        }
+        return ZonedDateTime.now();
     }
 
     private void writeRequest(JsonStreamWriter w, HarModel.Request r) throws IOException {

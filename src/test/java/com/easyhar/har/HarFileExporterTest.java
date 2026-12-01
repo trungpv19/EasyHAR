@@ -117,4 +117,14 @@ class HarFileExporterTest {
         assertFalse(post.has("encoding"));
         assertEquals("AP8B", post.get("text").asText());
     }
+
+    @Test
+    void startedDateTimeFallsBackToResponseDateHeader() {
+        HarModel.Response resp = new HarModel.Response(200, "OK", "HTTP/2",
+                List.of(new HarModel.Header("date", "Tue, 01 Dec 2026 03:59:58 GMT")), new byte[0], 0);
+        HarModel.Entry e = new HarModel.Entry(new HarModel.Request("GET", "https://x.test/", "HTTP/2",
+                List.of(), new byte[0], 0), resp, null, -1, -1, null, null, null, "Organizer", 1);
+        assertEquals(ZonedDateTime.parse("2026-12-01T03:59:58Z").toInstant(),
+                HarEntryWriter.startedAt(e).toInstant());
+    }
 }

@@ -37,7 +37,7 @@ Burp → **Extensions** → **Installed** → **Add** → Extension type **Java*
 
 - The Montoya API cannot list the contents of Repeater tabs, Logger, or Intruder attacks. Select the items there and use the context menu.
 - WebSocket messages are not exported (HAR 1.2 has no standard WebSocket representation).
-- Site map items usually have no timing data. Their `startedDateTime` is the export time and `timings` are 0.
+- Organizer and site map items have no timing data in Burp. Their `startedDateTime` comes from the response `Date` header (second precision), or is the export time if there is none, and `timings` are 0.
 
 ## Project layout
 
