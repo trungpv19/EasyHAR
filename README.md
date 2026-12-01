@@ -98,7 +98,7 @@ The output follows [HAR 1.2](http://www.softwareishard.com/blog/har-12-spec/). A
 {
   "log": {
     "version": "1.2",
-    "creator": { "name": "EasyHar", "version": "1.1.0" },
+    "creator": { "name": "EasyHar", "version": "1.1.1" },
     "pages": [],
     "entries": [
       {
@@ -169,7 +169,7 @@ Requires JDK 17+. The Gradle wrapper is included.
 git clone https://github.com/trungpv19/EasyHAR.git
 cd EasyHAR
 ./gradlew build          # compile + run tests
-# -> build/libs/EasyHar-1.1.0.jar
+# -> build/libs/EasyHar-1.1.1.jar
 ```
 
 The Montoya API is a `compileOnly` dependency (Burp provides it at runtime), so the jar has no third-party dependencies.
